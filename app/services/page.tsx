@@ -132,7 +132,7 @@ function MagneticButton({
       onClick={onClick}
       animate={{ x: position.x, y: position.y }}
       transition={{ type: 'spring', stiffness: 150, damping: 15, mass: 0.1 }}
-      className={`group relative flex items-center justify-center gap-3 h-20 px-12 rounded-full font-black uppercase tracking-widest text-sm sm:text-base overflow-hidden transition-all duration-500 hover:scale-105 ${
+      className={`group relative flex items-center justify-center gap-3 h-16 px-6 sm:h-20 sm:px-12 rounded-full font-black uppercase tracking-widest text-sm sm:text-base overflow-hidden transition-all duration-500 hover:scale-105 ${
         dark ? 'bg-black text-white' : 'bg-white text-black'
       }`}
     >

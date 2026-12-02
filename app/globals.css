@@ -252,3 +252,75 @@
   .hand-btn__hand,
   .hand-btn__sweep { display:none; }
 }
+
+@keyframes offering-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.offering-enter {
+  animation: offering-rise 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.offering-enter-delay {
+  animation-delay: 120ms;
+}
+
+.offering-card,
+.offering-image {
+  transition:
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 280ms ease,
+    background-color 280ms ease;
+}
+
+.offering-card:hover {
+  transform: translateY(-3px);
+  border-color: rgb(245 208 130 / 35%);
+  background-color: rgb(255 255 255 / 5%);
+}
+
+.offering-image-frame:hover .offering-image {
+  transform: translateY(-2px);
+}
+
+.offering-stagger > :nth-child(2) {
+  animation-delay: 80ms;
+}
+
+.offering-stagger > :nth-child(3) {
+  animation-delay: 160ms;
+}
+
+@supports (animation-timeline: view()) {
+  .offering-reveal,
+  .offering-stagger > * {
+    animation: offering-rise 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 22%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .offering-enter,
+  .offering-reveal,
+  .offering-stagger > * {
+    animation: none !important;
+  }
+
+  .offering-card,
+  .offering-image {
+    transition: none;
+  }
+
+  .offering-card:hover,
+  .offering-image-frame:hover .offering-image {
+    transform: none;
+  }
+}

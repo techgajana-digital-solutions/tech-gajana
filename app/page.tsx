@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import { ReactLenis } from 'lenis/react'
 import Navbar from '@/components/navbar'
 import Hero from '@/components/hero'
-import TrustBar from '@/components/trust-bar'
+// import TrustBar from '@/components/trust-bar'
 import Services from '@/components/services'
 import Portfolio from '@/components/portfolio'
 import Mentors from '@/components/mentors'
@@ -32,11 +32,12 @@ export default function Home() {
     <ReactLenis root options={{ lerp: 0.1, duration: 1.2 }}>
       <Navbar />
       <Hero onOpenContact={() => setIsContactModalOpen(true)} />
-      <TrustBar />
+      {/* <TrustBar /> */}
       <Services />
+      <Testimonials />
       <Portfolio />
       {/* <Mentors onOpenContact={() => setIsContactModalOpen(true)} /> */}
-      <Testimonials />
+      
       <Articles />
       <EventsBanner />
       <FinalCTA onOpenContact={() => setIsContactModalOpen(true)} />

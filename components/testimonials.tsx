@@ -1,119 +1,188 @@
+
 'use client'
 
-import { useState } from 'react'
-import { Quote } from 'lucide-react'
+import { useRef, useState } from 'react'
 
-interface Testimonial {
-  quote: string;
-  name: string;
-  role: string;
-}
+const videos = [
+  {
+    id: 'medical-education',
+    title: 'Medical Education – Client Experience',
+    tagline: 'Real feedback. Real impact. Real innovation. ❤️',
+    description:
+      "We helped bring technology and traditional Medical Education closer together through meaningful digital solutions.\n\nUnderstanding our client's needs and turning their vision into practical technology solutions is what drives our work.\n\nTheir appreciation inspires us to keep innovating, solving real-world challenges, and creating solutions that make a meaningful difference. 🚀\n\nThank you for trusting TechGajana!",
+    src: '/Medical%20Education.mp4',
+    position: 'left',
+  },
+  {
+    id: 'adn',
+    title: 'ADN – Client Experience',
+    tagline: 'Real feedback. Real trust. Real results. 💬',
+    description:
+      "Nothing speaks louder than our clients' feedback. ❤️ We had the opportunity to work with ADN and turn their ideas into meaningful digital solutions.\n\nUnderstanding their vision and delivering solutions that support their business needs is at the heart of what we do.\n\nTheir trust motivates us to keep building, innovating, and delivering better solutions every day. 🚀\n\nThank you, ADN, for being part of our journey!",
+    src: '/ADN.mp4',
+    position: 'right',
+  },
+] as const
 
-export default function Testimonials() {
-  const testimonials = [
-    {
-      quote:
-        'It is a great place for students and beginners who want to enhance their technical knowledge,gain real world experience and grow both personally and professionally.overall ,a highly recommended place for learning,skill development.',
-      name: 'Abinaya',
-      role: 'Data Analyst',
-    },
-    {
-      quote:
-        '\"Finally, a platform for real tech solutions\"TechGajana\'s approach to offering both services and software tools is brilliant. As someone who juggles freelance work and personal learning, this feels like a one-stop tech companion.',
-      name: 'Dinesh',
-      role: 'Developer',
-    },
-    {
-      quote:
-        'I had a really great learning experience at TECHGAJANA! ❤️They taught programming from the very basics, starting completely from scratch, and gradually took us into deeper concepts. The teaching was clear, practical, and easy to understand. What I really liked is that they focused not just on learning the syntax but also on understanding the concepts and developing problem-solving skills. The guidance and support throughout the learning process were really helpful. ❤️ I’m truly grateful for the knowledge and confidence I gained through TECHGAJANA. Highly recommended for anyone who wants to learn programming from scratch to depth! 💯',
-      name: 'Madhumitha',
-      role: 'Full Stack Developer',
-    },
-  ]
+type VideoEntry = (typeof videos)[number]
+
+function VideoTimelineCard({
+  video,
+  index,
+}: {
+  video: VideoEntry
+  index: number
+}) {
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const [isPlaying, setIsPlaying] = useState(false)
 
   return (
-    <section className="py-20 px-4 sm:px-6 lg:px-8 bg-white">
-      <div className="max-w-7xl mx-auto">
-        {/* Section Header */}
-        <div className="text-center mb-16">
-          <h2 className="text-4xl sm:text-5xl font-bold text-foreground mb-4">
-            What People Say
-          </h2>
-          <p className="text-lg text-muted-foreground">
-            Trusted by students and professionals worldwide
-          </p>
-        </div>
-
-        {/* Testimonials Grid */}
-        <div className="grid md:grid-cols-3 gap-8 items-start">
-          {testimonials.map((testimonial, index) => (
-            <TestimonialCard key={index} testimonial={testimonial} />
-          ))}
-        </div>
-        {/* <div className="grid md:grid-cols-3 gap-8">
-          {testimonials.map((testimonial, index) => (
-            <div
-              key={index}
-              className="bg-background rounded-2xl p-8 border border-border hover-lift relative"
-            >
-              <Quote className="w-10 h-10 text-primary/20 mb-4" />
-
-              <p className="text-muted-foreground mb-6 leading-relaxed italic">
-                {testimonial.quote}
-              </p>
-
-              <div className="pt-6 border-t border-border">
-                <p className="font-bold text-foreground">{testimonial.name}</p>
-                <p className="text-sm text-muted-foreground">{testimonial.role}</p>
-              </div>
-            </div>
-          ))}
-        </div> */}
+    <li className="relative grid grid-cols-[2rem_minmax(0,1fr)] items-start gap-x-4 lg:grid-cols-[minmax(0,1fr)_4rem_minmax(0,1fr)] lg:gap-x-12">
+      {/* Timeline Number */}
+      <div className="z-10 col-start-1 row-start-1 flex h-8 w-8 items-center justify-center rounded-full border-4 border-white bg-primary text-xs font-bold text-primary-foreground shadow-sm lg:col-start-2 lg:justify-self-center">
+        {String(index + 1).padStart(2, '0')}
       </div>
-    </section>
+
+      {/* Video Section */}
+      <article
+        className={[
+          'col-start-2 row-start-1 w-full min-w-0 max-w-[315px] overflow-hidden rounded-2xl border border-border bg-slate-950 shadow-lg shadow-black/5',
+          video.position === 'left'
+            ? 'lg:col-start-1 lg:justify-self-end'
+            : 'lg:col-start-3 lg:justify-self-start',
+        ].join(' ')}
+      >
+        <div className="relative mx-auto aspect-[9/16] w-full overflow-hidden bg-slate-950">
+          <video
+            ref={videoRef}
+            controls
+            playsInline
+            preload="metadata"
+            onPlay={() => setIsPlaying(true)}
+            onPause={() => setIsPlaying(false)}
+            onEnded={() => setIsPlaying(false)}
+            className="h-full w-full object-contain"
+          >
+            <source src={video.src} type="video/mp4" />
+            Your browser does not support video playback.
+          </video>
+
+          {/* Custom Play Button */}
+          <button
+            type="button"
+            onClick={() => {
+              const player = videoRef.current
+
+              if (player) {
+                if (player.paused) {
+                  void player.play()
+                } else {
+                  player.pause()
+                }
+              }
+            }}
+            aria-label={`Play ${video.title} video`}
+            className={[
+              'absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/70 bg-black/55 text-white shadow-xl backdrop-blur-sm transition-all hover:scale-105 hover:bg-black/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white',
+              isPlaying
+                ? 'pointer-events-none opacity-0'
+                : 'opacity-100',
+            ].join(' ')}
+          >
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              className="ml-1 h-7 w-7 fill-current"
+            >
+              <path d="M7 4.8v14.4a.8.8 0 0 0 1.2.69l11.2-7.2a.8.8 0 0 0 0-1.38L8.2 4.11A.8.8 0 0 0 7 4.8Z" />
+            </svg>
+          </button>
+        </div>
+      </article>
+
+      {/* Related Content - Opposite Side */}
+      <div
+        className={[
+          'col-start-2 row-start-2 mt-5 w-full min-w-0 lg:row-start-1 lg:mt-0 lg:max-w-[420px] lg:self-center',
+          video.position === 'left'
+            ? 'lg:col-start-3 lg:justify-self-start lg:pl-6'
+            : 'lg:col-start-1 lg:justify-self-end lg:pr-6',
+        ].join(' ')}
+      >
+        <h3 className="text-lg font-bold text-foreground sm:text-xl">
+          {video.title}
+        </h3>
+
+        <p className="mt-1.5 text-sm font-semibold text-primary sm:text-base">
+          {video.tagline}
+        </p>
+
+        <p className="mt-3 whitespace-pre-line text-sm leading-6 text-muted-foreground sm:text-base">
+          {video.description}
+        </p>
+      </div>
+    </li>
   )
 }
 
-
-// Sub-component to manage "Read More" state independently for each card
-function TestimonialCard({ testimonial }: { testimonial: Testimonial }) {
-  const [isExpanded, setIsExpanded] = useState(false)
-  
-  // Set character threshold limit for truncation
-  const CHARACTER_LIMIT = 180
-  const isLongText = testimonial.quote.length > CHARACTER_LIMIT
-
-  // Compute text to show based on expansion state
-  const displayedText = isLongText && !isExpanded 
-    ? `${testimonial.quote.slice(0, CHARACTER_LIMIT)}...` 
-    : testimonial.quote
-
+export default function Testimonials() {
   return (
-    <div className="bg-slate-50 rounded-2xl p-8 border border-slate-100 shadow-sm relative flex flex-col justify-between h-full">
-      <div>
-        {/* Quote Icon */}
-        <Quote className="w-10 h-10 text-blue-500/10 mb-4" />
+    <section className="relative isolate overflow-hidden bg-white py-16 sm:py-20 lg:py-24">
+      {/* Background Decorations */}
+      <div className="pointer-events-none absolute inset-0">
+        <div className="absolute left-0 top-8 grid grid-cols-5 gap-3 opacity-80 sm:left-6">
+          {Array.from({ length: 20 }).map((_, index) => (
+            <span
+              key={index}
+              className="h-1.5 w-1.5 rounded-full bg-[#89aef8]"
+              style={{ opacity: index % 3 === 0 ? 0.9 : 0.55 }}
+            />
+          ))}
+        </div>
 
-        {/* Quote Content */}
-        <p className="text-slate-600 mb-4 leading-relaxed italic transition-all duration-300">
-          {displayedText}
-          
-          {isLongText && (
-            <button
-              onClick={() => setIsExpanded(!isExpanded)}
-              className="ml-2 text-blue-600 hover:text-blue-700 font-semibold text-sm underline inline-block not-italic focus:outline-none"
-            >
-              {isExpanded ? 'Read Less' : 'Read More'}
-            </button>
-          )}
+        <div className="absolute -right-16 -top-28 h-48 w-72 rounded-full border-[32px] border-[#c7dcff] sm:-right-10" />
+
+        <div className="absolute -bottom-28 -left-24 h-56 w-[420px] rounded-[50%] border-[34px] border-[#d8e6ff]" />
+
+        <div className="absolute -bottom-20 -right-36 h-64 w-80 rounded-[50%] border-[32px] border-[#c3d8fb]" />
+      </div>
+
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        {/* Section Heading */}
+        <div className="mb-8 text-center sm:mb-10 lg:mb-12">
+          <h2 className="text-3xl font-black tracking-tight text-[#17266e] sm:text-5xl">
+            What People Say
+          </h2>
+
+          <p className="mt-4 text-base font-medium text-slate-600 sm:text-xl">
+            Real client stories from the projects we build together.
+          </p>
+        </div>
+
+        {/* Alternating Video Timeline */}
+        <div className="relative mx-auto max-w-6xl">
+          <div
+            aria-hidden="true"
+            className="absolute bottom-4 left-4 top-4 w-px bg-primary/40 lg:left-1/2 lg:-translate-x-1/2"
+          />
+
+          <ol className="relative space-y-8 sm:space-y-10 lg:space-y-10">
+            {videos.map((video, index) => (
+              <VideoTimelineCard
+                key={video.id}
+                video={video}
+                index={index}
+              />
+            ))}
+          </ol>
+        </div>
+
+        {/* Closing Message */}
+        <p className="mx-auto mt-10 max-w-3xl text-center text-xl font-bold leading-relaxed text-foreground sm:mt-14 sm:text-2xl">
+          We don&apos;t just build software. We build solutions that move ideas
+          forward.
         </p>
       </div>
-
-      {/* Author Details */}
-      <div className="pt-6 mt-4 border-t border-slate-200">
-        <p className="font-bold text-slate-900">{testimonial.name}</p>
-        <p className="text-sm text-slate-500">{testimonial.role}</p>
-      </div>
-    </div>
+    </section>
   )
 }
