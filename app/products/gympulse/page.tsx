@@ -24,7 +24,7 @@ export const metadata: Metadata = {
 
 const GYMPULSE_WEBSITE_URL = 'https://gympulse-three.vercel.app/'
 
-const GYMPULSE_APK_URL = '/gympluse/GymPulse.apk'
+const GYMPULSE_APK_URL = 'https://downloads.techgajana.org/GymPulse.apk'
 
 const features = [
   {
@@ -157,9 +157,8 @@ export default function GymPulsePage() {
               </h2>
 
               <p className="mx-auto mt-3 max-w-2xl text-sm leading-7 text-white/65 sm:text-base">
-                Open the live GymPulse website to explore the product, or check
-                back here to download the mobile app when the verified release
-                becomes available.
+                Open the live GymPulse website to explore the product, or
+                download the Android app directly.
               </p>
 
               <div className="mt-5 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
@@ -190,8 +189,8 @@ export default function GymPulsePage() {
               </div>
 
               <p className="mt-4 text-xs leading-6 text-white/40">
-                The live web experience is available now. The app download
-                will be enabled after the verified Android APK is published.
+                The live web experience and Android app download are available
+                now.
               </p>
             </div>
           </div>
