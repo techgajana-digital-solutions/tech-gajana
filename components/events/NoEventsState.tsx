@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
 import { CalendarClock, RefreshCw, Bell, Check, User, Phone, Play, ArrowLeft } from 'lucide-react'
-import { submitRegistration } from '@/lib/eventsRegistration'
+import { createSubmission } from '@/lib/firestore-submissions'
 
 const PLUM = '#704A74'
 const PLUM_DARK = '#3B1F40'
@@ -44,9 +44,6 @@ export default function NoEventsState({
     })
   }, [router])
 
-  // Set the first timestamp on the client only (avoids hydration mismatch)
-  useEffect(() => setLastChecked(stamp()), [])
-
   // Re-check every minute while the tab is visible, and when the visitor returns to the tab
   useEffect(() => {
     const tick = () => document.visibilityState === 'visible' && checkAgain()
@@ -62,16 +59,24 @@ export default function NoEventsState({
     e.preventDefault()
     setError(null)
     setIsSubmitting(true)
-    const result = await submitRegistration({
-      event: 'event-updates',
-      eventTitle: 'Notify me about new events',
-      name,
-      phone,
-      source: 'events-empty-state-notify',
-    })
-    setIsSubmitting(false)
-    if (result.success) setIsSuccess(true)
-    else setError(result.message ?? 'Something went wrong. Please try again.')
+    try {
+      await createSubmission('event_enquiries', 'submissionId', {
+        submissionType: 'Event',
+        eventName: 'Notify me about new events',
+        eventSlug: 'event-updates',
+        pageUrl: '/events',
+        formData: {
+          name,
+          phone,
+          source: 'events-empty-state-notify',
+        },
+      })
+      setIsSuccess(true)
+    } catch {
+      setError('Something went wrong. Please try again.')
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   const title = loadError

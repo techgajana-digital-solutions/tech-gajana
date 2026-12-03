@@ -3,9 +3,8 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { X } from 'lucide-react'
+import { createSubmission, type SubmissionCollection } from '@/lib/firestore-submissions'
 
-// Replace with your deployed Apps Script Web App URL
-const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyp2ugyiNYLtdaYwm2WXsKv3tSmMchF4mHsiqeaPA0gw80HtNgY7hl3YrsqIRgZtp4/exec'
 
 type FormState = {
   fullName: string
@@ -61,14 +60,38 @@ export default function ContactModal({
     setStatus('submitting')
 
     try {
-      await fetch(GOOGLE_SCRIPT_URL, {
-        method: 'POST',
-        mode: 'no-cors', // Apps Script doesn't return CORS headers by default
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(formData),
+      const departmentMap: Record<string, {
+        department: 'Digital Transformation' | 'Live Mentorship & Course' | 'Research & Publishing'
+        collectionName: SubmissionCollection
+      }> = {
+        'digital-product-development': {
+          department: 'Digital Transformation',
+          collectionName: 'digital_transformation_enquiries',
+        },
+        'mentorship-guidance': {
+          department: 'Live Mentorship & Course',
+          collectionName: 'live_mentorship_course_enquiries',
+        },
+        'research-publications': {
+          department: 'Research & Publishing',
+          collectionName: 'research_publishing_enquiries',
+        },
+        'other-tech-solutions': {
+          department: 'Digital Transformation',
+          collectionName: 'digital_transformation_enquiries',
+        },
+      }
+      const mapped = departmentMap[formData.enquiryType] ?? departmentMap['other-tech-solutions']
+      await createSubmission(mapped.collectionName, 'enquiryId', {
+        department: mapped.department,
+        servicePageName: formData.enquiryType,
+        servicePageSlug: formData.enquiryType,
+        pageUrl: typeof window !== 'undefined' ? window.location.pathname : '/',
+        customerName: formData.fullName,
+        email: formData.email,
+        phone: formData.phone,
+        formData,
       })
-
-      // 'no-cors' mode means we can't read the response, so assume success
       setStatus('success')
       setFormData(initialState)
       setTimeout(() => {

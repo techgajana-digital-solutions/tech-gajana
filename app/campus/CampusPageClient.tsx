@@ -44,6 +44,7 @@ import {
 } from 'lucide-react'
 import Navbar from '@/components/navbar'
 import Footer from '@/components/footer'
+import { createSubmission } from '@/lib/firestore-submissions'
 
 const GOLD = '#f5d082'
 
@@ -553,17 +554,27 @@ function EnquiryForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (honeypot) {
+      setSubmitted(true)
+      return
+    }
     setSubmitting(true)
     setError('')
 
     try {
-      const res = await fetch('/api/enquiry', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...form, programsOfInterest: interests, website: honeypot }),
+      await createSubmission('live_mentorship_course_enquiries', 'enquiryId', {
+        department: 'Live Mentorship & Course',
+        servicePageName: 'Campus Training',
+        servicePageSlug: 'campus',
+        pageUrl: '/campus',
+        customerName: form.contactName,
+        email: form.email,
+        phone: form.phone,
+        formData: {
+          ...form,
+          programsOfInterest: interests,
+        },
       })
-      const result = await res.json()
-      if (!res.ok || !result.ok) throw new Error(result.error || 'Failed')
       setSubmitted(true)
     } catch {
       setError('Something went wrong. Please try again, or email us at info@techgajana.org.')

@@ -1,32 +1,76 @@
 'use client'
 
 import { useState } from 'react'
+import { createSubmission, type SubmissionCollection } from '@/lib/firestore-submissions'
+import { FirebaseConfigurationError } from '@/lib/firebase'
+import { FirebaseError } from 'firebase/app'
 
-export default function OfferingEnquiryForm({ interest }: { interest: string }) {
+export default function OfferingEnquiryForm({
+  interest,
+  department,
+  servicePageSlug,
+  pageUrl,
+  collectionName,
+}: {
+  interest: string
+  department: 'Digital Transformation' | 'Live Mentorship & Course' | 'Research & Publishing'
+  servicePageSlug: string
+  pageUrl: string
+  collectionName: SubmissionCollection
+}) {
   const [message, setMessage] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState('')
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (submitting) return
+
+    setSubmitting(true)
+    setError('')
+    setMessage('')
     const formData = new FormData(event.currentTarget)
     const name = String(formData.get('name') ?? '').trim()
     const email = String(formData.get('email') ?? '').trim()
     const phone = String(formData.get('phone') ?? '').trim()
     const enquiryMessage = String(formData.get('message') ?? '').trim()
-    const subject = `Enquiry: ${interest}`
-    const body = [
-      `Name: ${name}`,
-      `Email: ${email}`,
-      `Phone: ${phone}`,
-      `Service / Course interest: ${interest}`,
-      '',
-      enquiryMessage,
-    ].join('\n')
-    const mailto = `mailto:info@techgajana.org?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+    const form = event.currentTarget
 
-    setMessage(
-      'Your email application should open with a prepared enquiry. It is not sent until you review and send the email. If it does not open, email info@techgajana.org.'
-    )
-    window.location.href = mailto
+    try {
+      await createSubmission(collectionName, 'enquiryId', {
+        department,
+        servicePageName: interest,
+        servicePageSlug,
+        pageUrl,
+        customerName: name,
+        email,
+        phone,
+        formData: {
+          name,
+          email,
+          phone,
+          interest,
+          message: enquiryMessage,
+        },
+      })
+      setMessage('Thank you. Your enquiry was submitted successfully.')
+      form.reset()
+    } catch (submissionError) {
+      if (submissionError instanceof FirebaseConfigurationError) {
+        setError('Submission is unavailable because Firebase configuration is missing from the deployed build.')
+      } else if (submissionError instanceof FirebaseError && submissionError.code === 'permission-denied') {
+        setError('Firestore rejected this submission. The form security rules may not be deployed for this collection.')
+      } else if (
+        submissionError instanceof FirebaseError &&
+        ['unavailable', 'network-request-failed'].includes(submissionError.code)
+      ) {
+        setError('Could not reach Firestore. Check your connection and try again.')
+      } else {
+        setError('We could not submit your enquiry. Please try again.')
+      }
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -81,14 +125,20 @@ export default function OfferingEnquiryForm({ interest }: { interest: string }) 
         />
       </label>
       <p className="text-sm leading-relaxed text-white/60">
-        This form prepares an email in your default email application. No information is submitted to a website service; you must send the email to complete your enquiry.
+        Your information will be submitted securely to TechGajana.
       </p>
       <button
         type="submit"
+        disabled={submitting}
         className="inline-flex w-fit items-center justify-center rounded-full bg-[#f5d082] px-6 py-3 text-sm font-semibold text-black transition hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f5d082]"
       >
-        Prepare enquiry email
+        {submitting ? 'Submitting...' : 'Submit enquiry'}
       </button>
+      {error && (
+        <p role="alert" className="text-sm leading-relaxed text-red-300">
+          {error}
+        </p>
+      )}
       {message && (
         <p role="status" className="text-sm leading-relaxed text-[#f5d082]">
           {message}

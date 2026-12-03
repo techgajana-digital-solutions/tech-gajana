@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { User, Mail, Phone, Building, ArrowRight, Check } from 'lucide-react'
+import { createSubmission } from '@/lib/firestore-submissions'
 
 // ---------------------------------------------------------------------------
 // PLACEHOLDER — content team to provide the deployed Google AppScript Web
@@ -80,18 +81,15 @@ export default function RegistrationForm({
     }
 
     try {
-      // Google AppScript Web Apps generally expect a no-cors POST with a
-      // simple body; response isn't readable in no-cors mode, so we treat
-      // a resolved fetch as success. Swap this for JSON + normal CORS once
-      // the AppScript endpoint is confirmed by the content team.
-      await fetch(REGISTRATION_APPSCRIPT_URL, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
+      await createSubmission('event_enquiries', 'submissionId', {
+        submissionType: 'Event',
+        eventName: eventTitle,
+        eventSlug,
+        pageUrl: `/events/${eventSlug}`,
+        formData: payload,
       })
       setIsSuccess(true)
-    } catch (err) {
+    } catch {
       setError('Something went wrong. Please try again in a moment.')
     } finally {
       setIsSubmitting(false)

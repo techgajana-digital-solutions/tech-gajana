@@ -1,0 +1,66 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /digital_transformation_enquiries/{documentId} {
+      allow create: if request.auth == null
+        && request.resource.data.keys().hasAll([
+          'enquiryId', 'department', 'servicePageName', 'servicePageSlug',
+          'pageUrl', 'customerName', 'formData', 'status', 'createdAt'
+        ])
+        && request.resource.data.status == 'New'
+        && request.resource.data.enquiryId == documentId;
+      allow read, update, delete: if false;
+    }
+
+    match /live_mentorship_course_enquiries/{documentId} {
+      allow create: if request.auth == null
+        && request.resource.data.keys().hasAll([
+          'enquiryId', 'department', 'servicePageName', 'servicePageSlug',
+          'pageUrl', 'customerName', 'formData', 'status', 'createdAt'
+        ])
+        && request.resource.data.status == 'New'
+        && request.resource.data.enquiryId == documentId;
+      allow read, update, delete: if false;
+    }
+
+    match /research_publishing_enquiries/{documentId} {
+      allow create: if request.auth == null
+        && request.resource.data.keys().hasAll([
+          'enquiryId', 'department', 'servicePageName', 'servicePageSlug',
+          'pageUrl', 'customerName', 'formData', 'status', 'createdAt'
+        ])
+        && request.resource.data.status == 'New'
+        && request.resource.data.enquiryId == documentId;
+      allow read, update, delete: if false;
+    }
+
+    match /event_enquiries/{documentId} {
+      allow create: if request.auth == null
+        && request.resource.data.keys().hasAll([
+          'submissionId', 'submissionType', 'eventName', 'eventSlug',
+          'pageUrl', 'formData', 'status', 'createdAt'
+        ])
+        && request.resource.data.status == 'New'
+        && request.resource.data.submissionType == 'Event'
+        && request.resource.data.submissionId == documentId;
+      allow read, update, delete: if false;
+    }
+
+    match /career_applications/{documentId} {
+      allow create: if request.auth == null
+        && request.resource.data.keys().hasAll([
+          'applicationId', 'submissionType', 'jobTitle', 'jobSlug',
+          'pageUrl', 'formData', 'status', 'createdAt'
+        ])
+        && request.resource.data.status == 'New'
+        && request.resource.data.submissionType == 'Career'
+        && request.resource.data.applicationId == documentId;
+      allow read, update, delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

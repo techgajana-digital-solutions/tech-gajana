@@ -288,7 +288,25 @@ export default function OfferingPage({ offering }: { offering: Offering }) {
               </p>
             </div>
             <div className="rounded-3xl border border-white/10 bg-[#0a0a0a]/70 p-5 sm:p-8">
-              <OfferingEnquiryForm interest={offering.title} />
+              <OfferingEnquiryForm
+                interest={offering.title}
+                department={
+                  offering.kind === 'service'
+                    ? 'Digital Transformation'
+                    : offering.kind === 'course'
+                      ? 'Live Mentorship & Course'
+                      : 'Research & Publishing'
+                }
+                servicePageSlug={offering.slug}
+                pageUrl={offering.path}
+                collectionName={
+                  offering.kind === 'service'
+                    ? 'digital_transformation_enquiries'
+                    : offering.kind === 'course'
+                      ? 'live_mentorship_course_enquiries'
+                      : 'research_publishing_enquiries'
+                }
+              />
             </div>
           </div>
         </section>

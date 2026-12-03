@@ -3,15 +3,9 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { Check, ArrowRight } from 'lucide-react'
-
-// ---------------------------------------------------------------------------
-// PLACEHOLDER — separate Sheet/tab from event registrations (per spec).
-// Content team to provide the deployed AppScript Web App URL.
-// ---------------------------------------------------------------------------
-const OPINION_APPSCRIPT_URL = 'https://script.google.com/macros/s/PLACEHOLDER_OPINION_ENDPOINT/exec'
+import { createSubmission } from '@/lib/firestore-submissions'
 
 const INK = '#241A26'
-const INK_SOFT = '#7A6E7E'
 const PLUM = '#704A74'
 const PLUM_DARK = '#3B1F40'
 const PLUM_TINT = '#F4EEF5'
@@ -33,11 +27,12 @@ export default function OpinionForm() {
     }
 
     try {
-      await fetch(OPINION_APPSCRIPT_URL, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
+      await createSubmission('event_enquiries', 'submissionId', {
+        submissionType: 'Event',
+        eventName: "Weekly Podcast Opinion",
+        eventSlug: 'weekly-podcast-opinion',
+        pageUrl: '/events',
+        formData: payload,
       })
       setIsSuccess(true)
     } catch {

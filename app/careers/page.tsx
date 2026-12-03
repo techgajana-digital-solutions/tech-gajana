@@ -29,6 +29,7 @@ import {
 } from 'lucide-react'
 import Navbar from '@/components/navbar'
 import Footer from '@/components/footer'
+import CareerApplicationModal from '@/components/career-application-modal'
 
 // ---------------------------------------------------------------------------
 // Config: edit these in one place
@@ -329,26 +330,12 @@ function JobCard({
 }) {
   const Icon = job.icon
   const [domainId, setDomainId] = useState<string | null>(job.domains ? job.domains[0].id : null)
+  const [applicationOpen, setApplicationOpen] = useState(false)
   const activeDomain = job.domains?.find((d) => d.id === domainId) ?? null
 
-  const subject = activeDomain
-    ? `Application: ${job.title} (${activeDomain.name})`
-    : `Application: ${job.title}`
-  const body = [
-    `Hello ${COMPANY} team,`,
-    '',
-    `I would like to apply for the ${job.title} position${activeDomain ? ` in ${activeDomain.name}` : ''}.`,
-    '',
-    'Name:',
-    'Phone:',
-    'Years of experience:',
-    '',
-    'My resume is attached.',
-  ].join('\n')
-  const applyHref = `mailto:${APPLY_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
-
   return (
-    <Reveal delay={index * 0.08}>
+    <>
+      <Reveal delay={index * 0.08}>
       <div
         className={`rounded-[2rem] border transition-colors duration-500 overflow-hidden ${
           isOpen ? 'border-[#f5d082]/40 bg-white/[0.04]' : 'border-white/10 bg-white/[0.02] hover:border-[#f5d082]/25'
@@ -499,8 +486,9 @@ function JobCard({
                   </div>
 
                   <div className="md:col-span-4 md:text-right">
-                    <a
-                      href={applyHref}
+                    <button
+                      type="button"
+                      onClick={() => setApplicationOpen(true)}
                       className="group inline-flex items-center justify-center gap-3 h-14 px-8 rounded-full bg-[#f5d082] text-black font-black uppercase tracking-widest text-sm hover:bg-white transition-colors duration-300"
                     >
                       Apply Now
@@ -508,7 +496,7 @@ function JobCard({
                         size={18}
                         className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                       />
-                    </a>
+                    </button>
                   </div>
                 </div>
               </div>
@@ -516,7 +504,15 @@ function JobCard({
           )}
         </AnimatePresence>
       </div>
-    </Reveal>
+      </Reveal>
+      <CareerApplicationModal
+        isOpen={applicationOpen}
+        onClose={() => setApplicationOpen(false)}
+        jobTitle={job.title}
+        jobSlug={job.id}
+        domain={activeDomain?.name}
+      />
+    </>
   )
 }
 
@@ -526,6 +522,7 @@ function JobCard({
 export default function CareersPage() {
   const [openId, setOpenId] = useState<string | null>(jobs[0].id)
   const [daysLeft, setDaysLeft] = useState<number | null>(null)
+  const [generalApplicationOpen, setGeneralApplicationOpen] = useState(false)
 
   // Computed on the client only, so server and client HTML never disagree.
   useEffect(() => {
@@ -742,19 +739,26 @@ export default function CareersPage() {
                 Send your resume and a line about what you'd like to build.
                 Shortlisted candidates will be contacted for an interview.
               </p>
-              <a
-                href={`mailto:${APPLY_EMAIL}?subject=${encodeURIComponent('Application: General')}`}
+              <button
+                type="button"
+                onClick={() => setGeneralApplicationOpen(true)}
                 className="inline-flex items-center gap-3 h-16 px-10 rounded-full bg-black text-white font-black uppercase tracking-widest text-sm hover:bg-[#f5d082] hover:text-black transition-colors duration-300"
               >
                 <Mail size={18} />
                 {APPLY_EMAIL}
                 <Send size={16} />
-              </a>
+              </button>
             </Reveal>
           </div>
         </section>
       </main>
 
+      <CareerApplicationModal
+        isOpen={generalApplicationOpen}
+        onClose={() => setGeneralApplicationOpen(false)}
+        jobTitle="General Application"
+        jobSlug="general"
+      />
       <Footer />
     </>
   )

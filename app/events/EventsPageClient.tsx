@@ -38,7 +38,7 @@ import StatusBadge from '@/components/events/StatusBadge'
 import CountdownWidget from '@/components/events/CountdownWidget'
 import OpinionForm from '@/components/events/OpinionForm'
 import RiseLabFooter from '@/components/events/riselabfooter'
-import { submitRegistration } from '@/lib/eventsRegistration'
+import { createSubmission } from '@/lib/firestore-submissions'
 import NoEventsState from '@/components/events/NoEventsState'
 
 // ---------------------------------------------------------------------------
@@ -293,19 +293,24 @@ function QuickRegisterForm({ events }: { events: EventData[] }) {
     const eventSlug = (form.elements.namedItem('event') as HTMLSelectElement).value
     const eventTitle = events.find((ev) => ev.slug === eventSlug)?.title
 
-    const result = await submitRegistration({
-      event: eventSlug,
-      eventTitle,
-      name: (form.elements.namedItem('name') as HTMLInputElement).value,
-      phone: (form.elements.namedItem('phone') as HTMLInputElement).value,
-      source: 'events-page-quick-register-form',
-    })
-
-    setIsSubmitting(false)
-    if (result.success) {
+    try {
+      await createSubmission('event_enquiries', 'submissionId', {
+        submissionType: 'Event',
+        eventName: eventTitle ?? eventSlug,
+        eventSlug,
+        pageUrl: `/events/${eventSlug}`,
+        formData: {
+          name: (form.elements.namedItem('name') as HTMLInputElement).value,
+          phone: (form.elements.namedItem('phone') as HTMLInputElement).value,
+          event: eventSlug,
+          source: 'events-page-quick-register-form',
+        },
+      })
       setIsSuccess(true)
-    } else {
-      setError(result.message ?? 'Something went wrong. Please try again.')
+    } catch {
+      setError('Something went wrong. Please try again.')
+    } finally {
+      setIsSubmitting(false)
     }
   }
 
