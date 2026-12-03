@@ -1,6 +1,5 @@
 'use client'
 
-import { collection, doc, serverTimestamp, setDoc } from 'firebase/firestore'
 import { getFirebaseFirestore } from './firebase'
 
 export type SubmissionCollection =
@@ -15,15 +14,28 @@ export async function createSubmission(
   idField: 'enquiryId' | 'submissionId' | 'applicationId',
   data: Record<string, unknown>,
 ) {
-  const db = getFirebaseFirestore()
+  const [{ collection, doc, serverTimestamp, setDoc }, db] = await Promise.all([
+    import('firebase/firestore'),
+    getFirebaseFirestore(),
+  ])
   const documentRef = doc(collection(db, collectionName))
 
-  await setDoc(documentRef, {
-    ...data,
-    [idField]: documentRef.id,
-    status: 'New',
-    createdAt: serverTimestamp(),
-  })
+  try {
+    await setDoc(documentRef, {
+      ...data,
+      [idField]: documentRef.id,
+      status: 'New',
+      createdAt: serverTimestamp(),
+    })
+  } catch (error) {
+    if (process.env.NODE_ENV === 'development') {
+      const code = typeof error === 'object' && error !== null && 'code' in error
+        ? error.code
+        : 'unknown'
+      console.error('Firestore submission failed', { collectionName, idField, code })
+    }
+    throw error
+  }
 
   return documentRef.id
 }

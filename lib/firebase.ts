@@ -1,13 +1,10 @@
 'use client'
 
-import { getApp, getApps, initializeApp } from 'firebase/app'
-import { getFirestore } from 'firebase/firestore'
-
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
-  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
-  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
-  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
+  authDomain: 'techgajana-website.firebaseapp.com',
+  projectId: 'techgajana-website',
+  storageBucket: 'techgajana-website.appspot.com',
   messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 }
@@ -19,7 +16,7 @@ export class FirebaseConfigurationError extends Error {
   }
 }
 
-export function getFirebaseFirestore() {
+export async function getFirebaseFirestore() {
   const missing = Object.entries(firebaseConfig)
     .filter(([, value]) => !value)
     .map(([key]) => key)
@@ -28,6 +25,10 @@ export function getFirebaseFirestore() {
     throw new FirebaseConfigurationError()
   }
 
+  const [{ getApp, getApps, initializeApp }, { getFirestore }] = await Promise.all([
+    import('firebase/app'),
+    import('firebase/firestore'),
+  ])
   const app = getApps().length ? getApp() : initializeApp(firebaseConfig)
   return getFirestore(app)
 }

@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import OfferingPage from '@/components/offering-page'
 import { getOfferingBySlug, getOfferingMetadata, getOfferingsByGroup } from '@/lib/offerings'
 
-export const dynamicParams = false
+export const dynamic = 'force-dynamic'
 
 export function generateStaticParams() {
   return getOfferingsByGroup('Research & Publishing').map(({ slug }) => ({ slug }))

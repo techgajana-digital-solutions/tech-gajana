@@ -3,7 +3,11 @@
 import { useState } from 'react'
 import { createSubmission, type SubmissionCollection } from '@/lib/firestore-submissions'
 import { FirebaseConfigurationError } from '@/lib/firebase'
-import { FirebaseError } from 'firebase/app'
+
+function getErrorCode(error: unknown) {
+  if (typeof error !== 'object' || error === null || !('code' in error)) return undefined
+  return typeof error.code === 'string' ? error.code : undefined
+}
 
 export default function OfferingEnquiryForm({
   interest,
@@ -56,13 +60,13 @@ export default function OfferingEnquiryForm({
       setMessage('Thank you. Your enquiry was submitted successfully.')
       form.reset()
     } catch (submissionError) {
+      const errorCode = getErrorCode(submissionError)
       if (submissionError instanceof FirebaseConfigurationError) {
         setError('Submission is unavailable because Firebase configuration is missing from the deployed build.')
-      } else if (submissionError instanceof FirebaseError && submissionError.code === 'permission-denied') {
+      } else if (errorCode === 'permission-denied') {
         setError('Firestore rejected this submission. The form security rules may not be deployed for this collection.')
       } else if (
-        submissionError instanceof FirebaseError &&
-        ['unavailable', 'network-request-failed'].includes(submissionError.code)
+        errorCode && ['unavailable', 'network-request-failed'].includes(errorCode)
       ) {
         setError('Could not reach Firestore. Check your connection and try again.')
       } else {
