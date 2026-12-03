@@ -10,7 +10,7 @@ const videos = [
     tagline: 'Real feedback. Real impact. Real innovation. ❤️',
     description:
       "We helped bring technology and traditional Medical Education closer together through meaningful digital solutions.\n\nUnderstanding our client's needs and turning their vision into practical technology solutions is what drives our work.\n\nTheir appreciation inspires us to keep innovating, solving real-world challenges, and creating solutions that make a meaningful difference. 🚀\n\nThank you for trusting TechGajana!",
-    src: '/Medical%20Education.mp4',
+    src: 'https://videos.techgajana.org/Medical%20Education.mp4',
     position: 'left',
   },
   {
@@ -19,7 +19,7 @@ const videos = [
     tagline: 'Real feedback. Real trust. Real results. 💬',
     description:
       "Nothing speaks louder than our clients' feedback. ❤️ We had the opportunity to work with ADN and turn their ideas into meaningful digital solutions.\n\nUnderstanding their vision and delivering solutions that support their business needs is at the heart of what we do.\n\nTheir trust motivates us to keep building, innovating, and delivering better solutions every day. 🚀\n\nThank you, ADN, for being part of our journey!",
-    src: '/ADN.mp4',
+    src: 'https://videos.techgajana.org/ADN.mp4',
     position: 'right',
   },
 ] as const
