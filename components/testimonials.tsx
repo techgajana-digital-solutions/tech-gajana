@@ -1,7 +1,7 @@
 
 'use client'
 
-import { useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 
 const videos = [
   {
@@ -29,12 +29,23 @@ type VideoEntry = (typeof videos)[number]
 function VideoTimelineCard({
   video,
   index,
+  registerVideo,
+  onVideoPlay,
 }: {
   video: VideoEntry
   index: number
+  registerVideo: (videoId: string, player: HTMLVideoElement | null) => void
+  onVideoPlay: (videoId: string) => void
 }) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const [isPlaying, setIsPlaying] = useState(false)
+  const setVideoRef = useCallback(
+    (player: HTMLVideoElement | null) => {
+      videoRef.current = player
+      registerVideo(video.id, player)
+    },
+    [registerVideo, video.id],
+  )
 
   return (
     <li className="relative grid grid-cols-[2rem_minmax(0,1fr)] items-start gap-x-4 lg:grid-cols-[minmax(0,1fr)_4rem_minmax(0,1fr)] lg:gap-x-12">
@@ -54,11 +65,14 @@ function VideoTimelineCard({
       >
         <div className="relative mx-auto aspect-[9/16] w-full overflow-hidden bg-slate-950">
           <video
-            ref={videoRef}
+            ref={setVideoRef}
             controls
             playsInline
             preload="metadata"
-            onPlay={() => setIsPlaying(true)}
+            onPlay={() => {
+              setIsPlaying(true)
+              onVideoPlay(video.id)
+            }}
             onPause={() => setIsPlaying(false)}
             onEnded={() => setIsPlaying(false)}
             className="h-full w-full object-contain"
@@ -126,6 +140,25 @@ function VideoTimelineCard({
 }
 
 export default function Testimonials() {
+  const videoPlayers = useRef(new Map<string, HTMLVideoElement>())
+  const registerVideo = useCallback(
+    (videoId: string, player: HTMLVideoElement | null) => {
+      if (player) {
+        videoPlayers.current.set(videoId, player)
+      } else {
+        videoPlayers.current.delete(videoId)
+      }
+    },
+    [],
+  )
+  const handleVideoPlay = useCallback((playingVideoId: string) => {
+    for (const [videoId, player] of videoPlayers.current) {
+      if (videoId !== playingVideoId && !player.paused) {
+        player.pause()
+      }
+    }
+  }, [])
+
   return (
     <section className="relative isolate overflow-hidden bg-white py-16 sm:py-20 lg:py-24">
       {/* Background Decorations */}
@@ -172,6 +205,8 @@ export default function Testimonials() {
                 key={video.id}
                 video={video}
                 index={index}
+                registerVideo={registerVideo}
+                onVideoPlay={handleVideoPlay}
               />
             ))}
           </ol>
