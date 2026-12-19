@@ -24,7 +24,7 @@ export const metadata: Metadata = {
 
 const GYMPULSE_WEBSITE_URL = 'https://gympulse-three.vercel.app/'
 
-const GYMPULSE_APK_URL = 'https://downloads.techgajana.org/GymPulse (4).apk'
+const GYMPULSE_APK_URL = 'https://downloads.techgajana.org/GymPulse.apk'
 
 const features = [
   {
